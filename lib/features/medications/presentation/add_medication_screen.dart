@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../domain/medication.dart';
 import 'medication_provider.dart';
@@ -98,9 +99,8 @@ class _AddMedicationScreenState extends ConsumerState<AddMedicationScreen> {
   }
 
   Future<void> _pickTime() async {
-    final parts = _time.split(':');
-    final picked = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(parts.first), minute: int.parse(parts.last)));
-    if (picked != null && mounted) setState(() => _time = picked.format(context));
+    final picked = await showTimePicker(context: context, initialTime: parseHourMinute(_time));
+    if (picked != null && mounted) setState(() => _time = formatHourMinute(picked));
   }
 
   String? Function(String?) _required(String message) => (value) => value == null || value.trim().isEmpty ? message : null;

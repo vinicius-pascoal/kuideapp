@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -148,12 +149,33 @@ class _MeasurementForm extends ConsumerStatefulWidget {
 }
 
 class _MeasurementFormState extends ConsumerState<_MeasurementForm> {
+  final _formKey = GlobalKey<FormState>();
   final _valueController = TextEditingController();
 
   @override
   void dispose() {
     _valueController.dispose();
     super.dispose();
+  }
+
+  List<TextInputFormatter> get _formatters => switch (widget.metric) {
+        HealthMetric.pressure => [FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')), LengthLimitingTextInputFormatter(7)],
+        HealthMetric.glucose => [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+        HealthMetric.weight => [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(6)],
+      };
+
+  TextInputType get _keyboardType => switch (widget.metric) {
+        // O teclado numérico simples não tem "/" em alguns aparelhos.
+        HealthMetric.pressure => TextInputType.datetime,
+        HealthMetric.glucose => TextInputType.number,
+        HealthMetric.weight => const TextInputType.numberWithOptions(decimal: true),
+      };
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    final value = HealthValidator.normalize(widget.metric, _valueController.text);
+    ref.read(healthMeasurementsProvider.notifier).add(metric: widget.metric, value: value);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -164,32 +186,28 @@ class _MeasurementFormState extends ConsumerState<_MeasurementForm> {
           AppSpacing.lg,
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Novo registro de ${widget.metric.label}', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: 'Valor (${widget.metric.unit})',
-              hint: widget.metric == HealthMetric.pressure ? 'Ex.: 120/80' : 'Ex.: 98',
-              controller: _valueController,
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            PrimaryButton(
-              label: 'Salvar registro',
-              onPressed: () {
-                final value = _valueController.text.trim();
-                if (value.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe o valor medido.')));
-                  return;
-                }
-                ref.read(healthMeasurementsProvider.notifier).add(metric: widget.metric, value: value);
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Novo registro de ${widget.metric.label}', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: 'Valor (${widget.metric.unit})',
+                hint: widget.metric.hint,
+                helperText: widget.metric.rangeHelp,
+                controller: _valueController,
+                keyboardType: _keyboardType,
+                inputFormatters: _formatters,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) => HealthValidator.validate(widget.metric, value),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PrimaryButton(label: 'Salvar registro', onPressed: _save),
+            ],
+          ),
         ),
       );
 }

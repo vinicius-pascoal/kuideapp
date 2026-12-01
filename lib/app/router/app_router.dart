@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/catalog/presentation/widget_catalog_screen.dart';
@@ -12,6 +11,7 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/quick_access_screen.dart';
 import '../../features/health/presentation/health_history_screen.dart';
+import '../../features/help/presentation/help_screen.dart';
 import '../../features/medications/presentation/add_medication_screen.dart';
 import '../../features/medications/presentation/medications_screen.dart';
 import '../../features/medications/presentation/prescription_demo_screen.dart';
@@ -26,7 +26,6 @@ import '../../features/contacts/presentation/mock_call_screen.dart';
 import '../../features/emergency/presentation/emergency_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../shared/widgets/kuide_scaffold.dart';
-import '../../shared/widgets/module_placeholder_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
@@ -58,6 +57,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/tasks', builder: (context, state) => const TasksScreen()),
     GoRoute(path: '/contacts', builder: (context, state) => const ContactsScreen()),
     GoRoute(path: '/contacts/add', builder: (context, state) => const AddContactScreen()),
+    GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
     GoRoute(path: '/emergency', builder: (context, state) => const EmergencyScreen()),
     GoRoute(path: '/mock-call/:contactId', builder: (context, state) => MockCallScreen(contactId: state.pathParameters['contactId']!)),
     StatefulShellRoute.indexedStack(

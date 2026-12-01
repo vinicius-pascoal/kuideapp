@@ -8,6 +8,7 @@ import '../../../features/contacts/domain/contact.dart';
 import '../../../features/contacts/presentation/contact_provider.dart';
 import '../../../features/profile/presentation/profile_provider.dart';
 import '../../../features/profile/domain/profile.dart';
+import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_bottom_nav_bar.dart';
 
 class EmergencyScreen extends ConsumerWidget {
@@ -74,7 +75,7 @@ class _EmergencyContact extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 47, padding: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: AppColors.formField, border: Border.all(color: AppColors.cardBorder), borderRadius: BorderRadius.circular(11)),
     child: Row(children: [
-      CircleAvatar(radius: 14, backgroundColor: AppColors.wine, foregroundColor: AppColors.white, child: Text(contact.name.substring(0, 1), style: const TextStyle(fontSize: 11))),
+      CircleAvatar(radius: 14, backgroundColor: AppColors.wine, foregroundColor: AppColors.white, child: Text(initialOf(contact.name), style: const TextStyle(fontSize: 11))),
       const SizedBox(width: 9), Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(contact.name, style: const TextStyle(color: AppColors.wine, fontSize: 11, fontWeight: FontWeight.w800)), Text(contact.relationship, style: const TextStyle(color: AppColors.wineText, fontSize: 9))])),
       SizedBox(
         height: 28,

@@ -16,5 +16,6 @@ abstract final class HomeMockData {
     ...quickAccess,
     QuickAccessItem(label: 'Rotina', description: 'Veja o seu dia', icon: Icons.today_outlined, route: '/routine'),
     QuickAccessItem(label: 'Emergência', description: 'Contatos e ficha de saúde', icon: Icons.sos_outlined, route: '/emergency'),
+    QuickAccessItem(label: 'Ajuda', description: 'Perguntas frequentes', icon: Icons.help_outline, route: '/help'),
   ];
 }

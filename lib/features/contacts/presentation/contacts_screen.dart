@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_fields.dart';
@@ -17,5 +18,5 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> { var _query = 
   }
 }
 class _ContactTile extends StatelessWidget { const _ContactTile({required this.contact}); final Contact contact;
-  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xs), child: AppCard(tint: false, child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(backgroundColor: AppColors.wine, foregroundColor: AppColors.lightText, child: Text(contact.name.substring(0, 1))), title: Text(contact.name), subtitle: Text('${contact.relationship} • ${contact.phone}'), trailing: IconButton(tooltip: 'Chamada simulada para ${contact.name}', onPressed: () => context.push('/mock-call/${contact.id}'), icon: const Icon(Icons.call_outlined)))));
+  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xs), child: AppCard(tint: false, child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(backgroundColor: AppColors.wine, foregroundColor: AppColors.lightText, child: Text(initialOf(contact.name))), title: Text(contact.name), subtitle: Text('${contact.relationship} • ${contact.phone}'), trailing: IconButton(tooltip: 'Chamada simulada para ${contact.name}', onPressed: () => context.push('/mock-call/${contact.id}'), icon: const Icon(Icons.call_outlined)))));
 }

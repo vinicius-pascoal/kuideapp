@@ -20,8 +20,10 @@ class _AddAppointmentScreenState extends ConsumerState<AddAppointmentScreen> {
   final _clinic = TextEditingController();
   final _doctor = TextEditingController();
   var _type = AppointmentType.consultation;
-  var _date = DateTime.now();
-  var _time = TimeOfDay.now();
+  // Sugere a próxima hora cheia, para o valor padrão nunca estar no passado.
+  late final _suggested = DateTime.now().add(const Duration(hours: 1));
+  late var _date = DateUtils.dateOnly(_suggested);
+  late var _time = TimeOfDay(hour: _suggested.hour, minute: 0);
   var _reminder = '1 dia antes';
 
   @override
@@ -29,10 +31,15 @@ class _AddAppointmentScreenState extends ConsumerState<AddAppointmentScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final dateTime = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+    if (dateTime.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Escolha uma data e horário futuros para o compromisso.')));
+      return;
+    }
     ref.read(appointmentsProvider.notifier).add(Appointment(
       id: DateTime.now().microsecondsSinceEpoch.toString(), type: _type, title: _title.text.trim(), clinic: _clinic.text.trim(),
       doctor: _doctor.text.trim().isEmpty ? null : _doctor.text.trim(), reminder: _reminder,
-      dateTime: DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute),
+      dateTime: dateTime,
     ));
     context.pop();
   }
@@ -83,7 +90,7 @@ class _AddAppointmentScreenState extends ConsumerState<AddAppointmentScreen> {
 
   String get _dateText => '${_date.day.toString().padLeft(2, '0')} / ${_date.month.toString().padLeft(2, '0')} / ${_date.year}';
   String? Function(String?) _required(String message) => (value) => value == null || value.trim().isEmpty ? message : null;
-  Future<void> _pickDate() async { final value = await showDatePicker(context: context, firstDate: DateTime.now().subtract(const Duration(days: 1)), lastDate: DateTime.now().add(const Duration(days: 365)), initialDate: _date); if (value != null && mounted) setState(() => _date = value); }
+  Future<void> _pickDate() async { final value = await showDatePicker(context: context, firstDate: DateUtils.dateOnly(DateTime.now()), lastDate: DateTime.now().add(const Duration(days: 365)), initialDate: _date); if (value != null && mounted) setState(() => _date = value); }
   Future<void> _pickTime() async { final value = await showTimePicker(context: context, initialTime: _time); if (value != null && mounted) setState(() => _time = value); }
 }
 

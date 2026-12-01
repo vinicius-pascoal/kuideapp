@@ -25,15 +25,28 @@ class HomeScreen extends ConsumerWidget {
         .toList();
     final appointments = ref.watch(appointmentsProvider);
     final profile = ref.watch(profileProvider);
-    final nextAppointment = appointments.first;
+    final now = DateTime.now();
+    final upcomingAppointments = appointments
+        .where((appointment) => !appointment.dateTime.isBefore(now))
+        .toList();
+    final nextAppointment =
+        upcomingAppointments.isEmpty ? null : upcomingAppointments.first;
     final pendingMedications = medications
         .where((medication) => !medication.taken)
         .toList();
-    final nextMedication = pendingMedications.isEmpty
-        ? medications.first
-        : pendingMedications.first;
+    final nextMedication = pendingMedications.isNotEmpty
+        ? pendingMedications.first
+        : (medications.isNotEmpty ? medications.first : null);
+    final medicationLabel = nextMedication == null
+        ? 'Nenhum remédio cadastrado'
+        : '${nextMedication.name} ${nextMedication.dosage}';
+    final appointmentTitle =
+        nextAppointment?.title ?? 'Nenhum compromisso agendado';
+    final appointmentDetail = nextAppointment == null
+        ? 'Toque para agendar'
+        : nextAppointment.doctor ?? nextAppointment.clinic;
 
-    return ColoredBox(
+    return Material(
       color: AppColors.cream,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(30, 42, 30, AppSpacing.xl),
@@ -41,10 +54,10 @@ class HomeScreen extends ConsumerWidget {
           _HomeGreeting(name: profile.name, greeting: _greeting()),
           const SizedBox(height: 28),
           _TodayCard(
-            medication: '${nextMedication.name} ${nextMedication.dosage}',
-            medicationTime: nextMedication.time,
-            appointmentTitle: nextAppointment.title,
-            appointmentDetail: nextAppointment.doctor ?? nextAppointment.clinic,
+            medication: medicationLabel,
+            medicationTime: nextMedication?.time ?? '--:--',
+            appointmentTitle: appointmentTitle,
+            appointmentDetail: appointmentDetail,
             onMedicationTap: () => context.push('/medications'),
             onAppointmentTap: () => context.push('/appointments'),
             onRoutineTap: () => context.go('/routine'),
@@ -74,8 +87,8 @@ class HomeScreen extends ConsumerWidget {
           if (pendingMedications.isNotEmpty)
             _OutstandingItem(
               icon: Icons.medication_outlined,
-              title: '${nextMedication.name} ${nextMedication.dosage}',
-              detail: 'Tomar às ${nextMedication.time}',
+              title: medicationLabel,
+              detail: 'Tomar às ${nextMedication!.time}',
               onTap: () => context.push('/medications'),
             ),
           for (final task in pendingTasks.take(2))
@@ -98,8 +111,8 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           _OutstandingItem(
             icon: Icons.calendar_month_outlined,
-            title: nextAppointment.title,
-            detail: nextAppointment.doctor ?? nextAppointment.clinic,
+            title: appointmentTitle,
+            detail: appointmentDetail,
             onTap: () => context.push('/appointments'),
           ),
         ],
@@ -147,6 +160,13 @@ class _HomeGreeting extends StatelessWidget {
           ],
         ),
       ),
+      IconButton(
+        tooltip: 'Ajuda e perguntas frequentes',
+        onPressed: () => context.push('/help'),
+        style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+        icon: const Icon(Icons.help_outline, color: AppColors.wine, size: 28),
+      ),
+      const SizedBox(width: AppSpacing.xs),
       Semantics(
         button: true,
         label: 'Abrir central de emergência',

@@ -17,7 +17,8 @@ void main() {
 
       await expectLater(find.byType(AppCard), matchesGoldenFile('goldens/app_card.png'));
     },
-    skip: 'Gerar baseline com flutter test --update-goldens quando o SDK estiver disponível.',
+    // Gerar baseline com flutter test --update-goldens antes de habilitar.
+    skip: true,
   );
 
   testWidgets(
@@ -40,6 +41,7 @@ void main() {
         matchesGoldenFile('goldens/app_bottom_nav_bar.png'),
       );
     },
-    skip: 'Gerar baseline com flutter test --update-goldens quando o SDK estiver disponível.',
+    // Gerar baseline com flutter test --update-goldens antes de habilitar.
+    skip: true,
   );
 }

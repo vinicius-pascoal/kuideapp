@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_fields.dart';
@@ -235,7 +236,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _chooseTime() async {
     final selected = await showTimePicker(context: context, initialTime: TimeOfDay.now());
     if (selected == null || !mounted) return;
-    setState(() => _secondController.text = selected.format(context));
+    setState(() => _secondController.text = formatHourMinute(selected));
   }
 
   Future<void> _addMedication() async {

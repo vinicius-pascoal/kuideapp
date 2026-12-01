@@ -8,7 +8,7 @@ import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_fields.dart';
 import '../../../shared/widgets/app_header.dart';
-import '../../../shared/widgets/mock_action_dialog.dart';
+import '../../../shared/utils/formatters.dart';
 import 'profile_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -32,7 +32,7 @@ class ProfileScreen extends ConsumerWidget {
                 backgroundColor: AppColors.wine,
                 foregroundColor: AppColors.lightText,
                 child: Text(
-                  profile.name.substring(0, 1),
+                  initialOf(profile.name),
                   style: const TextStyle(fontSize: 30),
                 ),
               ),
@@ -117,13 +117,10 @@ class ProfileScreen extends ConsumerWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.help_outline, color: AppColors.wine),
-                    title: const Text('Ajuda'),
-                    onTap: () => MockActionDialog.show(
-                      context,
-                      title: 'Ajuda',
-                      message:
-                          'Este protótipo funciona apenas com dados locais de demonstração.',
-                    ),
+                    title: const Text('Ajuda e perguntas frequentes'),
+                    subtitle: const Text('Tire dúvidas sobre o uso do app'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/help'),
                   ),
                 ],
               ),
